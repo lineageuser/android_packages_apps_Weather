@@ -37,6 +37,10 @@ public class WeatherAnimView extends View {
     private final Paint mLine = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mGlow = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mFog = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint mFlake = new Paint(Paint.ANTI_ALIAS_FLAG);
+    /** Six-armed snowflake of radius 1: each arm and its two side branches, as line pairs. */
+    private static final float[] FLAKE = buildFlake();
+    private final float[] mFlakePts = new float[FLAKE.length];
     private final Path mCloud = new Path();
     private final Path mMoon = new Path();
     private final Path mBolt = new Path();
@@ -77,9 +81,32 @@ public class WeatherAnimView extends View {
         mLine.setColor(0xFFFFFFFF);
         mFill.setColor(0xFFFFFFFF);
         mGlow.setStyle(Paint.Style.FILL);
+        mFlake.setStyle(Paint.Style.STROKE);
+        mFlake.setStrokeCap(Paint.Cap.ROUND);
+        mFlake.setColor(0xFFFFFFFF);
         buildCloudPath();
         setWillNotDraw(false);
         setVisibility(GONE);
+    }
+
+    private static float[] buildFlake() {
+        float[] p = new float[6 * 3 * 4];
+        int k = 0;
+        for (int arm = 0; arm < 6; arm++) {
+            double a = Math.toRadians(arm * 60);
+            float ux = (float) Math.cos(a), uy = (float) Math.sin(a);
+            // the arm from the centre
+            p[k++] = 0; p[k++] = 0; p[k++] = ux; p[k++] = uy;
+            // two branches at 60% of the arm, 45 degrees off it
+            float bx = ux * 0.6f, by = uy * 0.6f;
+            for (int side = -1; side <= 1; side += 2) {
+                double b = a + side * Math.toRadians(45);
+                p[k++] = bx; p[k++] = by;
+                p[k++] = bx + 0.38f * (float) Math.cos(b);
+                p[k++] = by + 0.38f * (float) Math.sin(b);
+            }
+        }
+        return p;
     }
 
     /** The scene for a forecast symbol (met.no names: clearsky_day, lightrain, ...). */
@@ -207,7 +234,7 @@ public class WeatherAnimView extends View {
                 mPv[i] = dp(900 + r.nextFloat() * 500);         // speed, px/s
             } else if (i < drops + flakes) {
                 mPy[i] = r.nextFloat() * (mH + dp(20)) - dp(20);
-                mPs[i] = dp(1.6f + r.nextFloat() * 2.6f);       // radius
+                mPs[i] = dp(3f + r.nextFloat() * 4f);           // radius
                 mPv[i] = dp(45 + r.nextFloat() * 55);
                 // marker: flakes have negative phase speed sign
                 mPh[i] = -1f - mPh[i];
@@ -471,10 +498,22 @@ public class WeatherAnimView extends View {
                 float y = ((mPy[i] + mPv[i] * t) % travel + travel) % travel - dp(15);
                 float ph = -1f - mPh[i];
                 float x = mPx[i] + dp(14) * (float) Math.sin(t * 1.3f + ph);
-                mFill.setAlpha(Math.round(220 * a));
-                cv.drawCircle(x, y, mPs[i], mFill);
+                // slow spin; direction and rate differ from flake to flake
+                float spin = (i % 2 == 0 ? 1f : -1f) * (18f + 9f * ph);
+                mFlake.setStrokeWidth(dp(1.1f));
+                mFlake.setAlpha(Math.round(220 * a));
+                drawFlake(cv, x, y, mPs[i], t * spin + ph * 57.3f);
             }
         }
+    }
+
+    private void drawFlake(Canvas cv, float x, float y, float radius, float degrees) {
+        for (int j = 0; j < FLAKE.length; j++) mFlakePts[j] = FLAKE[j] * radius;
+        cv.save();
+        cv.translate(x, y);
+        cv.rotate(degrees);
+        cv.drawLines(mFlakePts, mFlake);
+        cv.restore();
     }
 
     /** Two soft flashes with a bolt from the clouds. */
