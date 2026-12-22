@@ -17,6 +17,7 @@ android_app {
 prebuilt_etc {
     name: "default-permissions_org.los.weather",
     src: "default-permissions_org.los.weather.xml",
+    filename_from_src: true,
     sub_dir: "default-permissions",
     system_ext_specific: true,
 }

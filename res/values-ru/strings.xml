@@ -237,4 +237,9 @@
     <string-array name="pressure_unit_entries">
         <item>гПа</item><item>мм рт. ст.</item><item>inHg</item>
     </string-array>
+    <string name="background_location">Местоположение в фоне</string>
+    <string name="background_location_message">Android спрашивает об этом отдельно. Выберите «%s», чтобы виджеты, экран блокировки и предупреждения показывали погоду там, где вы находитесь, а не там, где вы последний раз открывали приложение.</string>
+    <string name="background_location_continue">Продолжить</string>
+    <string name="background_location_on">Разрешено</string>
+    <string name="background_location_off">Не разрешено: погода остаётся для прежнего места, пока вы не откроете приложение</string>
 </resources>

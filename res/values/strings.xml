@@ -237,4 +237,9 @@
     <string-array name="pressure_unit_entries">
         <item>hPa</item><item>mmHg</item><item>inHg</item>
     </string-array>
+    <string name="background_location">Location in the background</string>
+    <string name="background_location_message">Android asks about this separately. Choose \u201c%s\u201d, so the widgets, the lock screen and the warnings show the weather where you are, not where you last opened the app.</string>
+    <string name="background_location_continue">Continue</string>
+    <string name="background_location_on">Allowed</string>
+    <string name="background_location_off">Not allowed: the weather stays at the last place until you open the app</string>
 </resources>

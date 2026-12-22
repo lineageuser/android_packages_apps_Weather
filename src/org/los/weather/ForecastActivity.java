@@ -8,6 +8,7 @@ package org.los.weather;
 import android.Manifest;
 import android.animation.ObjectAnimator;
 import android.app.Activity;
+import android.app.KeyguardManager;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -125,8 +126,9 @@ public class ForecastActivity extends Activity {
         WeatherRepository.schedule(this);
         if (!perms.isEmpty()) {
             requestPermissions(perms.toArray(new String[0]), 1);
-        } else if (WeatherRepository.load(this) == null) {
-            refresh();
+        } else {
+            askBackgroundLocation();
+            if (WeatherRepository.load(this) == null) refresh();
         }
         bind();
         playScene(getIntent());
@@ -178,6 +180,15 @@ public class ForecastActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int code, String[] perms, int[] results) {
         if (WeatherRepository.load(this) == null || Locator.hasPermission(this)) refresh();
+        // empty results: the request was interrupted
+        if (code == 1 && results.length > 0) askBackgroundLocation();
+    }
+
+    /** Not over the lock screen, where the forecast opens too. */
+    private void askBackgroundLocation() {
+        if (!getSystemService(KeyguardManager.class).isKeyguardLocked()) {
+            BackgroundLocation.askOnce(this);
+        }
     }
 
     @Override

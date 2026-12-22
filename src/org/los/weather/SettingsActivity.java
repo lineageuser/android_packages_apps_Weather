@@ -35,6 +35,14 @@ public class SettingsActivity extends Activity {
     }
 
     @Override
+    public void onRequestPermissionsResult(int code, String[] perms, int[] results) {
+        if (code == 1 && Locator.hasPermission(this)) {
+            WeatherRepository.updateAsync(this);
+            BackgroundLocation.ask(this);
+        }
+    }
+
+    @Override
     public boolean onNavigateUp() {
         finish();
         return true;
@@ -43,6 +51,7 @@ public class SettingsActivity extends Activity {
     @SuppressWarnings("deprecation")
     public static class Fragment extends PreferenceFragment
             implements SharedPreferences.OnSharedPreferenceChangeListener {
+        private static final String BACKGROUND_LOCATION = "background_location";
 
         @Override
         public void onCreate(Bundle savedInstanceState) {
@@ -51,6 +60,10 @@ public class SettingsActivity extends Activity {
                     getActivity().getPackageName() + "_preferences");
             Prefs.bgOpacity(getActivity()); // moves the old list value first
             addPreferencesFromResource(R.xml.settings);
+            findPreference(BACKGROUND_LOCATION).setOnPreferenceClickListener(p -> {
+                BackgroundLocation.ask(getActivity());
+                return true;
+            });
             findPreference(Prefs.CITY_PICK).setOnPreferenceClickListener(p -> {
                 startActivity(new Intent(getActivity(), CitySearchActivity.class));
                 return true;
@@ -129,6 +142,10 @@ public class SettingsActivity extends Activity {
             boolean manual = Prefs.manualLocation(getActivity());
             Preference city = findPreference(Prefs.CITY_PICK);
             city.setEnabled(manual);
+            Preference background = findPreference(BACKGROUND_LOCATION);
+            background.setEnabled(BackgroundLocation.missing(getActivity()));
+            background.setSummary(BackgroundLocation.granted(getActivity())
+                    ? R.string.background_location_on : R.string.background_location_off);
             String name = Prefs.str(getActivity(), Prefs.CITY_NAME, null);
             city.setSummary(name != null ? name : getString(R.string.city_not_set));
             String provider = Prefs.provider(getActivity());
@@ -157,8 +174,7 @@ public class SettingsActivity extends Activity {
                                 Manifest.permission.ACCESS_FINE_LOCATION,
                                 Manifest.permission.ACCESS_COARSE_LOCATION}, 1);
                     } else if (!Prefs.manualLocation(a)) {
-                        a.requestPermissions(new String[] {
-                                Manifest.permission.ACCESS_BACKGROUND_LOCATION}, 2);
+                        BackgroundLocation.ask(a);
                     }
                     // fall through
                 case Prefs.PROVIDER:

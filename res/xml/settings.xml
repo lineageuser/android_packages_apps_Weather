@@ -33,6 +33,10 @@
             android:defaultValue="gps"
             android:summary="%s" />
         <Preference
+            android:key="background_location"
+            android:title="@string/background_location"
+            android:persistent="false" />
+        <Preference
             android:key="city_pick"
             android:title="@string/pref_city" />
         <ListPreference
